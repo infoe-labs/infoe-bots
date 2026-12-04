@@ -200,7 +200,11 @@ func stripTransport(t *testing.T, posted *postedMessage) reactionTransport {
 			if payload.Reference != nil {
 				posted.referenceID = payload.Reference.MessageID
 			}
-			payloadJSON, _ := json.Marshal(&discordgo.Message{ID: "clean"})
+			message := &discordgo.Message{ID: "clean"}
+			for _, link := range instagramReelRegex.FindAllString(strings.ReplaceAll(payload.Content, "https://kkinstagram.com/", "https://instagram.com/"), -1) {
+				message.Embeds = append(message.Embeds, &discordgo.MessageEmbed{URL: link, Video: &discordgo.MessageEmbedVideo{URL: "https://example.com/video.mp4"}})
+			}
+			payloadJSON, _ := json.Marshal(message)
 			return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(string(payloadJSON))), Request: r}, nil
 		case r.Method == http.MethodDelete && strings.HasSuffix(r.URL.Path, "/messages/original"):
 			posted.deleted = true

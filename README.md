@@ -32,6 +32,24 @@ and profile-exposing TikTok links get a warning. Links carrying analytics
 parameters also get a tracking-free copy (see below); that part runs on its own as
 the `urlstripper` mode.
 
+To leave a message untouched by the URL sanitizer, include `-override` as a
+separate word anywhere in its text, for example
+`https://instagram.com/reel/ABC123/ -override`. The flag is case-insensitive and
+skips all URL sanitizer actions for that message.
+
+Instagram replacements are sent before the original message is deleted, so a
+failed send leaves the original intact. If deleting the original fails, the bot
+attempts to remove its duplicate replacement. Discord can take time to generate
+a preview: the bot checks every 5 seconds, up to six times. If any reel still
+lacks an image or video embed after roughly 30 seconds (plus API request time),
+the replacement is edited to use clean `instagram.com` links and, when there is
+room, a “preview unavailable” notice. Commentary, attribution and the author's ❌ deletion control
+are preserved, and the edit does not ping anyone. People can open the originals
+even when the embed provider fails; private or removed reels may still be
+unavailable on Instagram. The bot checks Discord's media metadata, which cannot
+guarantee playback on every client. A failed verification request stops the
+check without editing the message, including when it has already been deleted.
+
 ### Tracking-free links (no-analytics mode)
 
 When a message contains a link whose query string exists only to attribute the

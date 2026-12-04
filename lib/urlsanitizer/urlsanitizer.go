@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/bwmarrin/discordgo"
 )
@@ -77,7 +78,7 @@ var noPings = &discordgo.MessageAllowedMentions{
 	RepliedUser: false,
 }
 
-func sendRepost(s *discordgo.Session, channelID, userID, content string) {
+func sendRepost(s *discordgo.Session, channelID, userID, content string) (*discordgo.Message, error) {
 	message, err := s.ChannelMessageSendComplex(channelID, &discordgo.MessageSend{
 		Content:         content + convertedLinkNotice(userID),
 		AllowedMentions: noPings,
@@ -85,6 +86,7 @@ func sendRepost(s *discordgo.Session, channelID, userID, content string) {
 	if err == nil {
 		s.MessageReactionAdd(channelID, message.ID, "❌")
 	}
+	return message, err
 }
 
 // HandleReactionAdd follows the existing reaction-handler pattern: fetch the
@@ -134,16 +136,24 @@ func HandleMessage(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	content := m.Content
+	for _, word := range strings.Fields(content) {
+		if strings.EqualFold(word, "-override") {
+			return
+		}
+	}
 
 	// Replace Instagram reel links with privacy-clean, Discord-friendly embeds.
 	if rewritten, found := rewriteInstagramReels(content); found {
-		err := s.ChannelMessageDelete(m.ChannelID, m.ID)
+		message, err := sendRepost(s, m.ChannelID, m.Author.ID, strings.TrimRight(rewritten, "\r\n"))
 		if err != nil {
-			s.ChannelMessageSend(m.ChannelID, "Failed to replace the Instagram reel link")
+			return // Keep the original when the replacement could not be sent.
+		}
+		if err := s.ChannelMessageDelete(m.ChannelID, m.ID); err != nil {
+			// Keep the original and avoid leaving a duplicate replacement.
+			s.ChannelMessageDelete(m.ChannelID, message.ID)
 			return
 		}
-
-		sendRepost(s, m.ChannelID, m.Author.ID, strings.TrimRight(rewritten, "\r\n"))
+		verifyInstagramRepost(s, m.ChannelID, m.Author.ID, rewritten, message, 5*time.Second)
 		return
 	}
 
