@@ -136,6 +136,11 @@ func HandleMessage(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	content := m.Content
+	for _, word := range strings.Fields(content) {
+		if strings.EqualFold(word, "-override") {
+			return
+		}
+	}
 
 	// Replace Instagram reel links with privacy-clean, Discord-friendly embeds.
 	if rewritten, found := rewriteInstagramReels(content); found {

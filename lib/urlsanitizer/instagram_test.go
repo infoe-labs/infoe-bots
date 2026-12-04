@@ -46,8 +46,9 @@ func TestVerifyInstagramRepost(t *testing.T) {
 		wantEdit                       bool
 	}{
 		{"delayed embed", 2, 200, 2, false},
-		{"embed at deadline", 3, 200, 3, false},
-		{"timeout restores original", 0, 200, 3, true},
+		{"embed after old deadline", 4, 200, 4, false},
+		{"embed at deadline", 6, 200, 6, false},
+		{"timeout restores original", 0, 200, 6, true},
 		{"already deleted", 0, 404, 1, false},
 		{"read forbidden", 0, 403, 1, false},
 	} {
@@ -91,6 +92,27 @@ func TestVerifyInstagramRepost(t *testing.T) {
 			if reads != tt.wantReads || (edits == 1) != tt.wantEdit {
 				t.Fatalf("reads = %d, edits = %d", reads, edits)
 			}
+		})
+	}
+}
+
+func TestOverrideLeavesMessageUntouched(t *testing.T) {
+	for _, content := range []string{
+		"https://instagram.com/reel/ABC123/?igsh=tracking -override",
+		"-override\nhttps://instagram.com/reel/ABC123/",
+		"https://instagram.com/reel/ABC123/ -OVERRIDE",
+		"https://x.com/example/status/20 -override",
+		"https://example.com/article?utm_source=share -override",
+	} {
+		t.Run(content, func(t *testing.T) {
+			s := testSession(t, &postedMessage{})
+			s.Client.Transport = reactionTransport(func(r *http.Request) (*http.Response, error) {
+				t.Fatalf("override must not make Discord requests: %s", r.Method)
+				return nil, nil
+			})
+			HandleMessage(s, &discordgo.MessageCreate{Message: &discordgo.Message{
+				ID: "original", ChannelID: "channel", Author: &discordgo.User{ID: "123"}, Content: content,
+			}})
 		})
 	}
 }

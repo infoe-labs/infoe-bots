@@ -49,11 +49,11 @@ func instagramMediaReady(content string, message *discordgo.Message) bool {
 	return len(links) > 0
 }
 
-// Discord unfurls links asynchronously. Check for up to three intervals, then
+// Discord unfurls links asynchronously. Check for up to six intervals, then
 // replace the proxy links with clean originals rather than removing the content.
 // A read error stops verification: it may mean the author already deleted it.
 func verifyInstagramRepost(s *discordgo.Session, channelID, userID, content string, message *discordgo.Message, interval time.Duration) {
-	for attempt := 0; attempt < 3; attempt++ {
+	for attempt := 0; attempt < 6; attempt++ {
 		if instagramMediaReady(content, message) {
 			return
 		}
