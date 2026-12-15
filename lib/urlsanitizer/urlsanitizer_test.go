@@ -149,6 +149,12 @@ func TestReactionDeletesOnlyOriginalAuthorsRepost(t *testing.T) {
 func TestConvertedRepostLayout(t *testing.T) {
 	for _, tt := range []struct{ name, input, want string }{
 		{"twitter", "https://x.com/example/status/20?utm_source=share", "https://fxtwitter.com/example/status/20"},
+		{"twitter arbitrary query", "https://twitter.com/example/status/20?a=identifier&s=1", "https://fxtwitter.com/example/status/20"},
+		{"fxtwitter arbitrary query", "https://fxtwitter.com/example/status/20?a=identifier", "https://fxtwitter.com/example/status/20"},
+		{"fxtwitter www and multiple parameters", "https://www.fxtwitter.com/example/status/20?a=identifier&other=value", "https://fxtwitter.com/example/status/20"},
+		{"fxtwitter clean", "https://fxtwitter.com/example/status/20", "https://fxtwitter.com/example/status/20"},
+		{"fxtwitter with commentary", "look https://fxtwitter.com/example/status/20?a=identifier", "look\nhttps://fxtwitter.com/example/status/20"},
+		{"multiple twitter links", "https://x.com/example/status/20?a=first https://fxtwitter.com/example/status/21?a=second https://twitter.com/example/status/22?other=third", "https://fxtwitter.com/example/status/21 https://fxtwitter.com/example/status/22\nhttps://fxtwitter.com/example/status/20"},
 		{"instagram", "https://www.instagram.com/reel/ABC123/?igsh=tracking", "https://kkinstagram.com/reel/ABC123/"},
 		{"twitter with commentary", "look https://x.com/example/status/20", "look\nhttps://fxtwitter.com/example/status/20"},
 		{"instagram with commentary", "watch https://instagram.com/reel/ABC123/ please", "watch https://kkinstagram.com/reel/ABC123/ please"},

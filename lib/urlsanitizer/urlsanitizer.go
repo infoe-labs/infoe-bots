@@ -13,9 +13,14 @@ var (
 	instagramReelRegex = regexp.MustCompile(`https://(?:www\.)?instagram\.com/reels?/[^\s?]+(?:\?[^\s]*)?`)
 	facebookShareRegex = regexp.MustCompile(`https://(?:www\.|m\.)?facebook\.com/share/[^\s]+`)
 	tiktokRegex        = regexp.MustCompile(`https://(?:www\.)?tiktok\.com/(?:@[^/]+/?|t/[^/]+/?)$`)
-	// Match both x.com and twitter.com URLs
-	twitterRegex = regexp.MustCompile(`https://(?:(?:www\.)?(?:twitter|x)\.com/[^/]+/status/\d+)(?:\?[^\s]*)?`)
+	// Include links that already use the embed provider so their queries are removed too.
+	twitterRegex = regexp.MustCompile(`https://(?:(?:www\.)?(?:twitter|x|fxtwitter)\.com/[^/]+/status/\d+)(?:\?[^\s]*)?`)
 )
+
+func fxTwitterURL(link string) string {
+	path := link[strings.Index(link, ".com/")+5:]
+	return "https://fxtwitter.com/" + strings.SplitN(path, "?", 2)[0]
+}
 
 func rewriteInstagramReels(content string) (string, bool) {
 	found := false
@@ -175,13 +180,7 @@ func HandleMessage(s *discordgo.Session, m *discordgo.MessageCreate) {
 		// Extract the path part of the URL (everything after the domain)
 		pathStart := strings.Index(twitterMatch, ".com/")
 		if pathStart != -1 {
-			path := twitterMatch[pathStart+5:]
-			// Remove any query parameters
-			if queryStart := strings.Index(path, "?"); queryStart != -1 {
-				path = path[:queryStart]
-			}
-			// Create fxtwitter URL
-			fxURL := "https://fxtwitter.com/" + path
+			fxURL := fxTwitterURL(twitterMatch)
 
 			// Delete the original message
 			err := s.ChannelMessageDelete(m.ChannelID, m.ID)
@@ -198,6 +197,7 @@ func HandleMessage(s *discordgo.Session, m *discordgo.MessageCreate) {
 			// analytics along with it.
 			extraContent := strings.TrimSpace(strings.Replace(content, twitterMatch, "", 1))
 			if extraContent != "" {
+				extraContent = twitterRegex.ReplaceAllStringFunc(extraContent, fxTwitterURL)
 				message += stripTrackingParams(extraContent) + "\n"
 			}
 			message += fxURL

@@ -27,7 +27,8 @@ go run main.go --discord-token-file .secrets/discord-token mango
 
 `urlsanitizer` rewrites social-media links for safer sharing and better embeds:
 Instagram reels become `kkinstagram` links, X/Twitter links become `fxtwitter`
-links, Facebook `/share/` links are removed with guidance to post a direct link,
+links with all query parameters removed (including links already using `fxtwitter`),
+Facebook `/share/` links are removed with guidance to post a direct link,
 and profile-exposing TikTok links get a warning. Links carrying analytics
 parameters also get a tracking-free copy (see below); that part runs on its own as
 the `urlstripper` mode.
