@@ -14,7 +14,7 @@ var (
 	facebookShareRegex = regexp.MustCompile(`https://(?:www\.|m\.)?facebook\.com/share/[^\s]+`)
 	tiktokRegex        = regexp.MustCompile(`https://(?:www\.)?tiktok\.com/(?:@[^/]+/?|t/[^/]+/?)$`)
 	// Include links that already use the embed provider so their queries are removed too.
-	twitterRegex = regexp.MustCompile(`https://(?:(?:www\.)?(?:twitter|x|fxtwitter)\.com/[^/]+/status/\d+)(?:\?[^\s]*)?`)
+	twitterRegex = regexp.MustCompile(`https://(?:www\.)?(?:twitter|x|fxtwitter|fixvx)\.com/[^/\s?]+/status/\d+(?:/(?:photo|video)/\d+)?/?(?:\?[^\s]*)?`)
 )
 
 func fxTwitterURL(link string) string {

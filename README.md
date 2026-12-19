@@ -33,6 +33,9 @@ and profile-exposing TikTok links get a warning. Links carrying analytics
 parameters also get a tracking-free copy (see below); that part runs on its own as
 the `urlstripper` mode.
 
+X/Twitter, FxTwitter, and FixVX status links keep `/photo/N` and `/video/N`
+selections attached to the converted link while query parameters are removed.
+
 To leave a message untouched by the URL sanitizer, include `-override` as a
 separate word anywhere in its text, for example
 `https://instagram.com/reel/ABC123/ -override`. The flag is case-insensitive and
